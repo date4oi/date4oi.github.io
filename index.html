@@ -6,8 +6,9 @@
     <title>Тест пуш</title>
 </head>
 <body>
-    <button id="sub-btn">Подписаться</button>
+    <button id="sub-btn">Подписаться на уведомления</button>
 
+    <!-- Скрипт LitePush, который вы получили в панели -->
     <script
         src="https://litepush.dev/sdk.js"
         data-project="prj_01M8CSW25XXV67DWGVN3174CJK"
@@ -18,7 +19,7 @@
     <script>
         document.getElementById('sub-btn').addEventListener('click', async () => {
             if (typeof litepush === 'undefined') {
-                alert('SDK еще не загрузился, подождите секунду и нажмите снова.');
+                alert('Скрипт еще загружается, подождите секунду.');
                 return;
             }
             if (!litepush.canSubscribe()) {
@@ -33,10 +34,8 @@
             }
 
             try {
-                // ВОТ ЗДЕСЬ МЫ УКАЗЫВАЕМ ПРАВИЛЬНЫЙ ПУТЬ
-                await litepush.subscribe({ 
-                    swPath: '/test-push/litepush-sw.js' 
-                });
+                // Теперь мы просто вызываем subscribe() без лишних путей
+                await litepush.subscribe();
                 alert('Успех! Вы подписаны.');
             } catch (error) {
                 console.error(error);
