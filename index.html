@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Подписка на уведомления</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #f0f2f5; }
+        .card { background: white; padding: 40px; border-radius: 16px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.1); max-width: 400px; }
+        h1 { font-size: 22px; color: #333; }
+        p { color: #666; margin-bottom: 25px; line-height: 1.5; }
+        button { background: #007bff; color: white; border: none; padding: 12px 30px; font-size: 16px; border-radius: 8px; cursor: pointer; transition: background 0.2s; width: 100%; }
+        button:hover { background: #0056b3; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        #status { margin-top: 15px; font-size: 14px; color: #555; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🔔 Будьте в курсе</h1>
+        <p>Нажмите кнопку ниже, чтобы получать важные обновления. Это займет всего секунду.</p>
+        <button id="subscribe-btn">Подписаться на уведомления</button>
+        <div id="status"></div>
+    </div>
+
+    <!-- Подключаем SDK LitePush -->
+    <script
+        src="https://litepush.dev/sdk.js"
+        data-project="prj_xxxx" 
+        data-vapid-key="xxxx" 
+        async
+    ></script>
+
+    <script>
+        const btn = document.getElementById('subscribe-btn');
+        const statusDiv = document.getElementById('status');
+
+        // Ждем загрузки SDK
+        window.addEventListener('load', async () => {
+            if (typeof litepush === 'undefined') {
+                statusDiv.textContent = 'Ошибка загрузки сервиса. Обновите страницу.';
+                return;
+            }
+
+            // Проверяем, можно ли подписаться (важно для iOS)
+            if (!litepush.canSubscribe()) {
+                statusDiv.textContent = 'Ваш браузер не поддерживает уведомления. На iPhone добавьте сайт на экран «Домой».';
+                btn.disabled = true;
+                return;
+            }
+
+            // Проверяем, не подписан ли уже
+            const alreadySubscribed = await litepush.isSubscribed();
+            if (alreadySubscribed) {
+                btn.textContent = 'Вы уже подписаны ✅';
+                btn.disabled = true;
+                statusDiv.textContent = 'Спасибо! Вы получаете наши уведомления.';
+            }
+        });
+
+        // Обработчик клика
+        btn.addEventListener('click', async () => {
+            btn.disabled = true;
+            btn.textContent = 'Ожидание...';
+            statusDiv.textContent = 'Пожалуйста, разрешите уведомления в появившемся окне браузера.';
+
+            try {
+                // Вызываем подписку (браузер покажет системное окно)
+                const result = await litepush.subscribe();
+                
+                if (result) {
+                    btn.textContent = 'Готово ✅';
+                    statusDiv.textContent = 'Спасибо! Теперь вы будете получать уведомления.';
+                } else {
+                    // Пользователь нажал "Блокировать"
+                    btn.textContent = 'Попробовать снова';
+                    btn.disabled = false;
+                    statusDiv.textContent = 'Вы отклонили уведомления. Чтобы включить, нажмите на замок в адресной строке.';
+                }
+            } catch (error) {
+                console.error(error);
+                btn.textContent = 'Попробовать снова';
+                btn.disabled = false;
+                statusDiv.textContent = 'Произошла ошибка. Попробуйте еще раз.';
+            }
+        });
+    </script>
+</body>
+</html>
