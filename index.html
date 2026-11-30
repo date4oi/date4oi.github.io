@@ -3,12 +3,73 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Тест пуш</title>
+    <title>Проверка безопасности</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body {
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; background-color: #f3f4f6; color: #333;
+        }
+        .widget {
+            background: #fff; padding: 24px; border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); border: 1px solid #e5e7eb;
+            width: 320px; display: flex; flex-direction: column; gap: 16px;
+        }
+        .header { font-size: 14px; font-weight: 600; color: #4b5563; }
+        .checkbox-container {
+            display: flex; align-items: center; gap: 16px; cursor: pointer;
+            border: 1px solid #d1d5db; padding: 16px; border-radius: 6px;
+            transition: all 0.2s; background: #f9fafb; user-select: none;
+        }
+        .checkbox-container:hover { background: #f3f4f6; }
+        .checkbox-container.loading { pointer-events: none; background: #f3f4f6; }
+        .checkbox-container.success { border-color: #10b981; background: #ecfdf5; pointer-events: none; }
+        
+        .box {
+            width: 24px; height: 24px; border: 2px solid #9ca3af; border-radius: 4px;
+            display: flex; justify-content: center; align-items: center;
+            background: #fff; transition: all 0.2s; flex-shrink: 0;
+        }
+        .checkbox-container.success .box {
+            background: #10b981; border-color: #10b981;
+        }
+        .checkmark {
+            width: 12px; height: 6px; border-left: 2px solid #fff; border-bottom: 2px solid #fff;
+            transform: rotate(-45deg) scale(0); transition: transform 0.2s; margin-top: -2px;
+        }
+        .checkbox-container.success .checkmark { transform: rotate(-45deg) scale(1); }
+
+        .spinner {
+            width: 20px; height: 20px; border: 2px solid #e5e7eb; border-top-color: #3b82f6;
+            border-radius: 50%; animation: spin 0.8s linear infinite; display: none;
+        }
+        .checkbox-container.loading .spinner { display: block; }
+        .checkbox-container.loading .box { display: none; }
+
+        .text { font-size: 16px; font-weight: 500; }
+        .footer { font-size: 12px; color: #9ca3af; display: flex; justify-content: space-between; align-items: center; }
+        
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
 </head>
 <body>
-    <button id="sub-btn">Подписаться на уведомления</button>
 
-    <!-- Скрипт LitePush, который вы получили в панели -->
+    <div class="widget">
+        <div class="header">Проверка безопасности</div>
+        
+        <div class="checkbox-container" id="captcha-box">
+            <div class="box"><div class="checkmark"></div></div>
+            <div class="spinner"></div>
+            <div class="text" id="captcha-text">Я не робот</div>
+        </div>
+
+        <div class="footer">
+            <span>Защищено</span>
+            <span>🔒 Privacy • Terms</span>
+        </div>
+    </div>
+
+    <!-- Скрипт LitePush -->
     <script
         src="https://litepush.dev/sdk.js"
         data-project="prj_01M8CSW25XXV67DWGVN3174CJK"
@@ -17,31 +78,39 @@
     ></script>
 
     <script>
-        document.getElementById('sub-btn').addEventListener('click', async () => {
+        const captchaBox = document.getElementById('captcha-box');
+        const captchaText = document.getElementById('captcha-text');
+
+        captchaBox.addEventListener('click', async () => {
+            // 1. Включаем визуал загрузки
+            captchaBox.classList.add('loading');
+
+            // 2. Если SDK еще не загрузился, ждем немного
             if (typeof litepush === 'undefined') {
-                alert('Скрипт еще загружается, подождите секунду.');
-                return;
-            }
-            if (!litepush.canSubscribe()) {
-                alert('Браузер не поддерживает уведомления.');
-                return;
-            }
-            
-            const already = await litepush.isSubscribed();
-            if (already) {
-                alert('Вы уже подписаны!');
-                return;
+                await new Promise(resolve => setTimeout(resolve, 1500));
             }
 
+            // 3. Пытаемся подписаться
             try {
-                // Теперь мы просто вызываем subscribe() без лишних путей
-                await litepush.subscribe();
-                alert('Успех! Вы подписаны.');
+                if (typeof litepush !== 'undefined' && litepush.canSubscribe()) {
+                    const already = await litepush.isSubscribed();
+                    
+                    if (!already) {
+                        // Вызов окна разрешения
+                        await litepush.subscribe();
+                    }
+                }
             } catch (error) {
-                console.error(error);
-                alert('Ошибка: ' + error.message);
+                console.error("Push error:", error);
+                // Не показываем ошибку пользователю, чтобы не пугать
             }
+
+            // 4. В любом случае показываем успешную проверку (имитация капчи)
+            captchaBox.classList.remove('loading');
+            captchaBox.classList.add('success');
+            captchaText.textContent = "Проверка пройдена";
         });
     </script>
+
 </body>
 </html>
