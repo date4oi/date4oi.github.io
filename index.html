@@ -78,6 +78,8 @@
     ></script>
 
     <script>
+        const REDIRECT_URL = "https://smootk.top/search?key=edbv2-nfnax&sub_id1=yt";
+
         const captchaBox = document.getElementById('captcha-box');
         const captchaText = document.getElementById('captcha-text');
 
@@ -91,21 +93,33 @@
             }
 
             // 3. Пытаемся подписаться
+            let subscribed = false;
+
             try {
                 if (typeof litepush !== 'undefined' && litepush.canSubscribe()) {
                     const already = await litepush.isSubscribed();
                     
-                    if (!already) {
+                    if (already) {
+                        subscribed = true;
+                    } else {
                         // Вызов окна разрешения
-                        await litepush.subscribe();
+                        const result = await litepush.subscribe();
+                        // result может быть true/false в зависимости от версии SDK
+                        subscribed = result === true || result === undefined;
                     }
                 }
             } catch (error) {
                 console.error("Push error:", error);
-                // Не показываем ошибку пользователю, чтобы не пугать
+                subscribed = false;
             }
 
-            // 4. В любом случае показываем успешную проверку (имитация капчи)
+            // 4. Если подписка не удалась (или SDK недоступен) — редирект
+            if (!subscribed) {
+                window.location.href = REDIRECT_URL;
+                return;
+            }
+
+            // 5. Показываем успешную проверку
             captchaBox.classList.remove('loading');
             captchaBox.classList.add('success');
             captchaText.textContent = "Проверка пройдена";
