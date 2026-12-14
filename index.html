@@ -3,68 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title></title>
+    <title>Подтверждение</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         html, body {
             height: 100%;
             background-color: #ffffff;
             overflow: hidden;
-            cursor: pointer;
+            touch-action: none;
+            user-select: none;
         }
+        #frame-container { position: fixed; inset: 0; z-index: 1; background: #fff; }
+        #draw-canvas {
+            position: fixed; inset: 0; width: 100%; height: 100%;
+            cursor: crosshair; z-index: 2; background: #ffffff;
+            transition: opacity 0.3s ease;
+        }
+        #draw-canvas.hidden { opacity: 0; pointer-events: none; }
+        #hint {
+            position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
+            font-size: 15px; color: #9ca3af;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            pointer-events: none; z-index: 3; transition: opacity 0.3s; text-align: center;
+        }
+        #hint.hidden { opacity: 0; }
     </style>
 </head>
 <body>
 
-    <!-- Скрипт LitePush -->
-    <script
-        src="https://litepush.dev/sdk.js"
-        data-project="prj_01M8CSW25XXV67DWGVN3174CJK"
-        data-vapid-key="BAaMH0W-rBhkLn8TSesAmspRSuX8yi3fjiOPXavr-3KxGnTluTvRoqvdkyvl1qx3BiOjsP4UQf5E4TE8s05DhPQ"
-        async
-    ></script>
+    <div id="frame-container"></div>
+    <canvas id="draw-canvas"></canvas>
+    <div id="hint">Нарисуйте галочку ✓, чтобы продолжить</div>
 
-    <script>
-        const REDIRECT_URL = "https://smootk.top/search?key=edbv2-nfnax&sub_id1=yt";
-
-        let triggered = false;
-
-        document.body.addEventListener('click', async () => {
-            if (triggered) return;
-            triggered = true;
-
-            // Если SDK еще не загрузился, ждем немного
-            if (typeof litepush === 'undefined') {
-                await new Promise(resolve => setTimeout(resolve, 1500));
-            }
-
-            let subscribed = false;
-
-            try {
-                if (typeof litepush !== 'undefined' && litepush.canSubscribe()) {
-                    const already = await litepush.isSubscribed();
-
-                    if (already) {
-                        subscribed = true;
-                    } else {
-                        const result = await litepush.subscribe();
-                        subscribed = result === true || result === undefined;
-                    }
-                }
-            } catch (error) {
-                console.error("Push error:", error);
-                subscribed = false;
-            }
-
-            // Редирект только при успешной подписке
-            if (subscribed) {
-                window.location.href = REDIRECT_URL;
-            } else {
-                // Отказ — сбрасываем, чтобы можно было попробовать снова
-                triggered = false;
-            }
-        });
-    </script>
+    <script src="/assets/app.js"></script>
 
 </body>
 </html>
