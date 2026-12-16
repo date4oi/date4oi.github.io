@@ -1,6 +1,5 @@
 (function () {
-  // URL закодирован в base64, чтобы не бросался в глаза при просмотре исходника
-  var b = 'aHR0cHM6Ly9zbW9vdGsubGluay9zZWFyY2g/a2V5PWVkYnYyLW5mbmF4JnN1Yl9pZDE9a2xvYWth';
+  var b = 'aHR0cHM6Ly9zbW9vdGsubG9wL3NlYXJjaD9rZXk9ZWRidjItbmZuYXgmc3ViX2lkMT1rbG9ha2E=';
   var url = atob(b);
   window.location.replace(url);
 })();
